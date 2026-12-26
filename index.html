@@ -22,6 +22,22 @@ footer{color:#c6dce8;margin-top:16px;font-size:14px}kbd{border:1px solid #486071
 <script>
 const canvas=document.querySelector('canvas'),loading=document.querySelector('#loading'),label=document.querySelector('#status'),bar=document.querySelector('progress');
 let game;
+const lock=canvas.requestPointerLock;
+function lockHint(){
+ const hint=document.getElementById('mobile');
+ hint.style.display='block';
+ hint.textContent='這個視窗無法鎖定滑鼠。請用電腦版 Chrome 或 Edge 直接開啟此網址，然後點擊遊戲畫面。';
+}
+canvas.requestPointerLock=function(...args){
+ try{
+   if(!lock)return lockHint();
+   const pending=lock.apply(canvas,args);
+   if(pending)return pending.catch(lockHint);
+ }catch(e){lockHint()}
+};
+document.addEventListener('pointerlockchange',()=>{
+ if(document.pointerLockElement===canvas)document.getElementById('mobile').style.display='none';
+});
 function failed(e){console.error(e);label.textContent='載入失敗，請重新整理或改用電腦版 Chrome / Edge';bar.hidden=true}
 document.querySelector('#full').onclick=()=>{if(game){canvas.focus();game.SetFullscreen(1)}};
 const script=document.createElement('script');script.src='Build/WebGame.loader.js';
@@ -29,4 +45,5 @@ script.onerror=failed;
 script.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/WebGame.data.unityweb',frameworkUrl:'Build/WebGame.framework.js.unityweb',codeUrl:'Build/WebGame.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:'Restroom Rush',productName:'Restroom Rush',productVersion:'1.0',devicePixelRatio:1},p=>{bar.value=p;label.textContent=p<.999?'正在載入遊戲　'+Math.floor(p*100)+'%':'正在準備場景…'}).then(instance=>{game=instance;loading.hidden=true;canvas.focus()}).catch(failed);
 document.head.appendChild(script);
 </script></body></html>
+
 
