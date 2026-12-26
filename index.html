@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>找廁所 · ToiletGame_Final</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:#0b1721;color:#f1f8ff;display:grid;place-items:center;font-family:system-ui,"Microsoft JhengHei",sans-serif}
+main{width:min(96vw,152vh,1440px);padding:14px 0}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:14px}
+h1{display:flex;align-items:center;gap:12px;font-size:22px;letter-spacing:2px;margin:0}
+small{font-size:11px;letter-spacing:2px;color:#8cb5cc}svg{width:36px;height:36px;background:#195985;border-radius:6px;padding:4px}
+button{font:inherit;font-size:14px;cursor:pointer;background:#1d394c;color:white;border:1px solid #416077;padding:7px 14px;border-radius:6px}button:hover{background:#31617e}
+section{position:relative;background:#081017;aspect-ratio:16/9;overflow:hidden}canvas{width:100%;height:100%;display:block;outline:none}
+#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:linear-gradient(#071929aa,#071929dd),url(cover.png) center/cover}
+#loading[hidden]{display:none}progress{width:min(300px,70vw);height:8px;accent-color:#a0e2ff;margin:auto}
+footer{color:#c6dce8;margin-top:16px;font-size:14px}kbd{border:1px solid #486071;padding:2px 6px;border-radius:4px;color:white;font:600 13px monospace}
+#mobile{display:none}@media(pointer:coarse){#mobile{display:block;color:#ffd899}}
+</style></head>
+<body><main><header><h1><svg viewBox="0 0 40 40" fill="white" aria-hidden="true"><circle cx="10" cy="6" r="4"/><circle cx="30" cy="6" r="4"/><path d="M4 12H16V25H14V38H11V25H9V38H6V25H4ZM27 12H33L38 28H34V38H31V28H29V38H26V28H22Z"/></svg>找廁所 <small>ToiletGame_Final</small></h1><button id="full">⛶　全螢幕</button></header>
+<section><canvas id="unity-canvas" width="1280" height="720" tabindex="0"></canvas><div id="loading"><p id="status">正在載入遊戲…</p><progress max="1" value="0"></progress></div></section>
+<p id="mobile">請使用電腦搭配鍵盤與滑鼠遊玩。</p>
+<footer><span><kbd>WASD</kbd> 移動　<kbd>Shift</kbd> 跑步</span><span>滑鼠 轉向　<kbd>E</kbd> 互動／撿取　<kbd>Q</kbd> 閃避</span><span><kbd>Esc</kbd> 釋放滑鼠</span></footer>
+</main>
+<script>
+const canvas=document.querySelector('canvas'),loading=document.querySelector('#loading'),label=document.querySelector('#status'),bar=document.querySelector('progress');
+let game;
+function failed(e){console.error(e);label.textContent='載入失敗，請重新整理或改用電腦版 Chrome / Edge';bar.hidden=true}
+document.querySelector('#full').onclick=()=>{if(game){canvas.focus();game.SetFullscreen(1)}};
+const script=document.createElement('script');script.src='Build/WebGame.loader.js';
+script.onerror=failed;
+script.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/WebGame.data.unityweb',frameworkUrl:'Build/WebGame.framework.js.unityweb',codeUrl:'Build/WebGame.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:'Restroom Rush',productName:'Restroom Rush',productVersion:'1.0',devicePixelRatio:1},p=>{bar.value=p;label.textContent=p<.999?'正在載入遊戲　'+Math.floor(p*100)+'%':'正在準備場景…'}).then(instance=>{game=instance;loading.hidden=true;canvas.focus()}).catch(failed);
+document.head.appendChild(script);
+</script></body></html>
+
